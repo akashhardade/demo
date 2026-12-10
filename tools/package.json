@@ -1,0 +1,15 @@
+{
+  "name": "floodintel-demo-tools",
+  "private": true,
+  "description": "Dev-only tools for baking open data and verifying the engine. The app itself has no dependencies.",
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs",
+    "ui-test": "node ui-test.mjs",
+    "fetch-data": "node fetch-data.mjs",
+    "fetch-lidar": "node fetch-lidar.mjs"
+  },
+  "devDependencies": {
+    "geotiff": "^2.1.3"
+  }
+}

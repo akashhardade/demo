@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>GPU solver benchmark</title></head><body><pre id="o">running…</pre>
+<script src="../js/engine.js"></script><script src="../js/gpu-solver.js"></script>
+<script>
+// Steps per second of the WebGL2 solver on synthetic terrain, per grid size and reduction interval.
+(async function () {
+  const E = window.FloodEngine, res = [];
+  for (const N of [192, 384, 768]) for (const red of [8, 32]) {
+    const NN = N * N, z = new Float32Array(NN), sea = new Uint8Array(NN);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) z[y * N + x] = 20 - 0.02 * x + 2 * Math.sin(x / 9) * Math.cos(y / 11);
+    const sv = new window.GPUSolver({ N, dx: 30 * 192 / N, z, sea, tide: 0, manning: new Float32Array(NN).fill(0.04), imp: new Float32Array(NN).fill(0.4), drain: new Float32Array(NN), perm: sea, hyeto: new Float32Array(144).fill(5), blockSec: 600, tEnd: 1e9, loss: { cnP: 74, iaP: 5, cnI: 98, iaI: 0 }, reduceEvery: red, seriesEvery: 1e9, frameEvery: 1e9 });
+    for (let k = 0; k < 50; k++) sv.step();
+    sv.syncDepth();
+    const t0 = performance.now(); let n = 0;
+    while (performance.now() - t0 < 3000) { for (let k = 0; k < 32; k++) sv.step(); n += 32; }
+    sv.syncDepth();
+    const ms = (performance.now() - t0) / n;
+    res.push({ N, reduceEvery: red, msPerStep: +ms.toFixed(3) });
+    sv.release();
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  document.getElementById('o').textContent = JSON.stringify(res, null, 1);
+  window.__bench = res;
+})();
+</script></body></html>

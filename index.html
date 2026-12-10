@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FloodIntel · National Flood Intelligence Platform (concept demo)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231858c8'/%3E%3Cpath d='M6 13c3-3 5-3 8 0s5 3 8 0 4-2 4-2M6 19c3-3 5-3 8 0s5 3 8 0 4-2 4-2' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M6 13c3-3 5-3 8 0s5 3 8 0 4-2 4-2M6 19c3-3 5-3 8 0s5 3 8 0 4-2 4-2" /></svg>
+      <div class="brand-text">
+        <span class="brand-name">FloodIntel</span>
+        <span class="brand-sub">National Flood Intelligence Platform</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="programme" role="tab">Programme</button>
+      <button class="tab" data-tab="build" role="tab">Model build</button>
+      <button class="tab" data-tab="qa" role="tab">QA &amp; review</button>
+      <button class="tab" data-tab="report" role="tab">Report</button>
+      <button class="tab tab-public" data-tab="public" role="tab">Will I Flood?</button>
+    </nav>
+    <div class="top-right">
+      <span class="chip chip-demo" title="Terrain, buildings and coastline are real open data. Rainfall, tides, programme status and results are illustrative.">Concept demo · illustrative results</span>
+    </div>
+  </header>
+
+  <main class="app">
+    <aside class="panel" id="panel"></aside>
+    <section class="stage" id="stage">
+      <div id="map"></div>
+      <div class="map-overlay map-title" id="mapTitle"></div>
+      <div class="map-overlay layers-card" id="layersCard"></div>
+      <div class="map-overlay timeline" id="timeline" hidden></div>
+      <div class="map-overlay map-toast" id="mapToast" hidden></div>
+    </section>
+    <section class="docview" id="docview" hidden></section>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/sites.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/gpu-solver.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/layers.js"></script>
+  <script src="js/package.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

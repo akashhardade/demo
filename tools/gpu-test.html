@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>GPU vs CPU solver equivalence</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/engine.js"></script>
+<script src="../js/gpu-solver.js"></script>
+<script>
+// Synthetic catchment: tilted, wavy terrain with pits, a sea strip on the east edge, uniform rain with SCS losses.
+// CPU (FloodEngine.Solver) and GPU (GPUSolver) run with identical time steps; results must agree to float32 precision.
+(function () {
+  const E = window.FloodEngine, N = 64, NN = N * N, out = document.getElementById('out');
+  const z = new Float32Array(NN), sea = new Uint8Array(NN), n = new Float32Array(NN), imp = new Float32Array(NN), drain = new Float32Array(NN);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    z[i] = 12 - 0.15 * x + 1.5 * Math.sin(x / 6) * Math.cos(y / 7) + (((x * 7 + y * 13) % 17) / 17) * 0.4 - (Math.hypot(x - 20, y - 30) < 4 ? 2.5 : 0);
+    if (x >= N - 4) { sea[i] = 1; z[i] = -2; }
+    n[i] = 0.035 + 0.05 * ((x + y) % 3 === 0);
+    imp[i] = (x % 9) / 9;
+    drain[i] = x % 5 === 0 ? 10 / 3.6e6 : 0;
+  }
+  const hyeto = new Float32Array(12); for (let k = 0; k < 12; k++) hyeto[k] = k === 5 ? 25 : 6;
+  const opts = { N, dx: 20, z, sea, tide: 0.5, manning: n, imp, drain, perm: sea, hyeto, blockSec: 600, tEnd: 7200, alpha: 0.7, dtMax: 10, loss: { cnP: 74, iaP: 5, cnI: 98, iaI: 0 } };
+  if (location.hash.includes('exact')) E._setExactFriction(true);
+  const cpu = new E.Solver(opts);
+  let gpu;
+  try { gpu = new window.GPUSolver({ ...opts, reduceEvery: 1, hmaxPad: [1, 0] }); }
+  catch (e) { out.textContent = JSON.stringify({ ok: false, error: 'GPU unavailable: ' + e.message }); window.__result = { ok: false, error: e.message }; return; }
+  let steps = 0, maxDtDiff = 0;
+  while (!cpu.done && !gpu.done && steps < 5000) { const a = cpu.step(), b = gpu.step(); maxDtDiff = Math.max(maxDtDiff, Math.abs(a - b)); steps++; }
+  gpu.finish();
+  const cmp = (a, b) => { let m = 0, s = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); if (d > m) m = d; s = Math.max(s, Math.abs(a[i])); } return { maxAbs: m, scale: s }; };
+  const mbC = cpu.massBalance(), mbG = gpu.massBalance();
+  const r = {
+    ok: true, exactFriction: location.hash.includes('exact'), steps, cpuSteps: cpu.steps, gpuSteps: gpu.steps, maxDtDiff,
+    h: cmp(cpu.h, gpu.h), maxH: cmp(cpu.maxH, gpu.maxH), maxV: cmp(cpu.maxV, gpu.maxV), tPeak: cmp(cpu.tPeak, gpu.tPeak),
+    vol: { cpu: { rain: mbC.rain, edge: mbC.edgeOut, sea: mbC.toSea, net: mbC.network, storage: mbC.storage, errPct: mbC.errorPct }, gpu: { rain: mbG.rain, edge: mbG.edgeOut, sea: mbG.toSea, net: mbG.network, storage: mbG.storage, errPct: mbG.errorPct } },
+  };
+  out.textContent = JSON.stringify(r, null, 1);
+  window.__result = r;
+})();
+</script></body></html>
